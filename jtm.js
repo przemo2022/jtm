@@ -12,6 +12,7 @@ var numerPiosenki;
 var czyMoznaZgadywac = 0;
 var ktoKliknal = 0;
 var numerRundy = 1;
+var zbanowanyGracz = null;
 
 var gotowka = new Array(0,0,0,0);
 
@@ -23,10 +24,10 @@ function sprawdzanieKlawisza(przycisk)
 	{
 		var wcisnietyKlawisz = przycisk.key;
 		
-		if(wcisnietyKlawisz == "q" || wcisnietyKlawisz == "Q")	ktosKliknal("1");
-		if(wcisnietyKlawisz == "c" || wcisnietyKlawisz == "C")	ktosKliknal("2");
-		if(wcisnietyKlawisz == "m" || wcisnietyKlawisz == "M")	ktosKliknal("3");
-		if(wcisnietyKlawisz == "p" || wcisnietyKlawisz == "P")	ktosKliknal("4");
+		if((wcisnietyKlawisz == "q" || wcisnietyKlawisz == "Q") && zbanowanyGracz != 1)	ktosKliknal("1");
+		if((wcisnietyKlawisz == "c" || wcisnietyKlawisz == "C") && zbanowanyGracz != 2)	ktosKliknal("2");
+		if((wcisnietyKlawisz == "m" || wcisnietyKlawisz == "M") && zbanowanyGracz != 3)	ktosKliknal("3");
+		if((wcisnietyKlawisz == "p" || wcisnietyKlawisz == "P") && zbanowanyGracz != 4)	ktosKliknal("4");
 	}	
 }
 
@@ -48,6 +49,10 @@ function odliczanie()
 	document.getElementById("gracz2").style.filter= "brightness(100%)";
 	document.getElementById("gracz3").style.filter= "brightness(100%)";
 	document.getElementById("gracz4").style.filter= "brightness(100%)";
+
+	if(zbanowanyGracz != null) {
+			document.getElementById(`gracz${zbanowanyGracz}`).style.filter= "brightness(50%)";
+	}
 	
 	
 	
@@ -151,7 +156,7 @@ function niktNieKliknal()
 	document.getElementById("gracz3").style.filter= "brightness(40%)";
 	document.getElementById("gracz4").style.filter= "brightness(40%)";
 		
-	
+	zbanowanyGracz = null;
 	
 	pozostalyCzas=5
 	
@@ -171,12 +176,43 @@ function niktNieKliknal()
 
 }
 
+let timer;
+
+function sek10(czyZatrzymac) {
+
+	if(czyZatrzymac) {
+		console.log("zatrzymaj timer teraz");
+	      clearInterval(timer);
+		return;
+	}
+
+	
+	document.getElementById("napisy").innerHTML = "$" + pieniadze;
+
+
+	  let czas = 10;
+
+	  timer = setInterval(() => {
+	    if (czas === 0) {
+	      clearInterval(timer);
+		document.getElementById("napisy").innerHTML = "$" + pieniadze + " Koniec czasu!";
+	    } else {
+		document.getElementById("napisy").innerHTML = "$" + pieniadze + " " + czas;
+	      czas--;
+	    }
+	  }, 1000);
+	
+
+	
+}
+
 
 function ktosKliknal(ktoKliknalLokalne)
 {
 	if(czyMoznaZgadywac==1)
 	{
 		ktoKliknal = ktoKliknalLokalne;
+		zbanowanyGracz = null;
 		piosenka.pause();
 		czyPrzerwac = 1;
 		czyMoznaZgadywac = 0;
@@ -190,6 +226,9 @@ function ktosKliknal(ktoKliknalLokalne)
 		document.getElementById("napisy3").innerHTML = "ODPOWIADA GRACZ " + ktoKliknal;
 		
 		document.getElementById("zatwierdzanieOdpowiedz").style.visibility="visible";
+
+		console.log("ktoś kliknął! gracz ", ktoKliknal);
+		sek10(false);
 	}
 	
 }
@@ -208,6 +247,7 @@ function ktosKliknal2()
 
 function odpowiedzialDobrze()
 {
+	sek10(true);
 	gotowka[ktoKliknal-1] = gotowka[ktoKliknal-1] + pieniadze;
 	pozostalyCzas = 5;
 
@@ -230,9 +270,11 @@ function odpowiedzialDobrze()
 
 function odpowiedzialZle()
 {
+	sek10(true);
 	pozostalyCzas=5
 	odliczanie()
-	
+
+	zbanowanyGracz = ktoKliknal;
 	
 	document.getElementById("zatwierdzaniePytanie").style.top="50px";	
 	document.getElementById("zatwierdzaniePytanie").style.width="600px";
